@@ -1,8 +1,9 @@
-import { useState, useCallback, ReactNode } from "react";
+import { useState, useCallback, useEffect, ReactNode } from "react";
 import { LoginResults } from "@/services/dto/auth/login";
 import API from "@/services";
 import AuthContext from "@/contexts/AuthContext";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { isTokenExpired, getTokenExpiryMs } from "@/utils/jwt";
 
 // Constantes
 const AUTH_STORAGE_KEY = "userData";
@@ -51,40 +52,71 @@ const AuthProvider = ({ children }: { children: ReactNode }) => {
     }, []);
 
 
-  const cerrarSesion = () => {
+  const cerrarSesion = useCallback(() => {
     setIsAuth(false);
     setUserData(null);
     storage.remove(AUTH_STORAGE_KEY);
     useQueryCliente.clear();
-  }
+  }, [useQueryCliente]);
+
+  // Cierre reactivo: cualquier respuesta 401 de la API (token expirado/inválido)
+  // dispara este evento desde el interceptor de axios en services/base.ts
+  useEffect(() => {
+    const onUnauthorized = () => {
+      cerrarSesion();
+    };
+    window.addEventListener("auth:unauthorized", onUnauthorized);
+    return () => window.removeEventListener("auth:unauthorized", onUnauthorized);
+  }, [cerrarSesion]);
+
+  // Cierre proactivo: si el token es JWT con claim `exp`, programar
+  // el logout exactamente cuando expire, sin esperar al próximo /check.
+  useEffect(() => {
+    const token = userData?.token;
+    if (!token) return;
+    const expiryMs = getTokenExpiryMs(token);
+    if (expiryMs == null) return;
+    const delay = expiryMs - Date.now();
+    if (delay <= 0) {
+      cerrarSesion();
+      return;
+    }
+    const timer = setTimeout(() => {
+      cerrarSesion();
+    }, delay);
+    return () => clearTimeout(timer);
+  }, [userData?.token, cerrarSesion]);
 
   const { isLoading } = useQuery({
     queryKey: ["checkAuth"],
     queryFn: async () => {
-      const localData = window.sessionStorage.getItem("userData");
-      if (!localData) {
-        return null
+      const localData = storage.get(AUTH_STORAGE_KEY);
+      if (!localData?.tokenWithBearer || !localData?.token) {
+        return null;
       }
-      const localDataParsed = JSON.parse(localData) as LoginResults;
-      if (!localDataParsed.tokenWithBearer) {
-        return null
+      // 1. Chequeo local: si el JWT ya expiró, cerrar sesión sin llamar al backend
+      if (isTokenExpired(localData.token)) {
+        cerrarSesion();
+        return null;
       }
-      const res = await API.auth.check(localDataParsed.token)
-      if (!res) {
-        cerrarSesion()
-        return null
+      try {
+        const res = await API.auth.check(localData.token);
+        if (!res) {
+          cerrarSesion();
+          return null;
+        }
+        setIsAuth(true);
+        setUserData(localData);
+        return res;
+      } catch (error) {
+        // 2. Chequeo remoto: 401 = sesión vencida / token expirado o inválido
+        const status = (error as { response?: { status?: number } })?.response?.status;
+        if (status === 401) {
+          cerrarSesion();
+          return null;
+        }
+        throw error;
       }
-      setIsAuth(true);
-      setUserData(localDataParsed);
-      return res;
-    },
-    throwOnError() {
-      setIsAuth(false);
-      setUserData(null);
-      window.sessionStorage.removeItem("userData");
-      useQueryCliente.clear();
-      window.location.reload()
-      return true
     },
     retry: 1,
     staleTime: 30 * 60000,

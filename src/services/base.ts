@@ -32,4 +32,18 @@ BASE.interceptors.request.use(
         return Promise.reject(error);
     }
 );
+
+// Interceptor de respuesta: ante 401 (sesión vencida / token expirado o inválido)
+// emite un evento global para que AuthProvider cierre la sesión.
+// Se usa CustomEvent para evitar dependencias circulares con el contexto.
+BASE.interceptors.response.use(
+    (response) => response,
+    (error) => {
+        const status = error?.response?.status;
+        if (status === 401) {
+            window.dispatchEvent(new CustomEvent("auth:unauthorized"));
+        }
+        return Promise.reject(error);
+    }
+);
 export {BASE}
