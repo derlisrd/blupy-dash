@@ -20,6 +20,7 @@ const Loadable =
       );
     };
 
+const SolicitudesPrestamos = Loadable(lazy(() => import("./solicitudes-prestamos")));
 const ImpresosEnFarma = Loadable(lazy(() => import("./contratos/impresos-en-farma")));
 const CambiarContrasena = Loadable(lazy(() => import("./clientes/cambiar.contrasena")));
 const ClientesFotoCedula = Loadable(lazy(() => import("./clientes/fotocedula")));
@@ -64,6 +65,7 @@ function AuthPages() {
           <Route path="/clientes/foto-cedula" element={<ClientesFotoCedula />} />
           <Route path="/clientes/cambiar-contrasena" element={<CambiarContrasena />} />
           <Route path="/solicitudes" element={<Solicitudes />} />
+          <Route path="/solicitudes-prestamos" element={<SolicitudesPrestamos />} />
           <Route path="/contratos/pordocumento" element={<ContratoPorDocumento />} />
           <Route path="/contratos/porcodigo" element={<ContratoPorCodigo />} />
           <Route path="/contratos/impresos-en-farma" element={<ImpresosEnFarma />} />

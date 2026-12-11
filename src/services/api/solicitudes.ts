@@ -3,8 +3,62 @@ import { isAxiosError } from "axios";
 import { AprobarSolicitudResponse } from "../dto/solicitudes/aprobar";
 import { SolicitudesResponse } from "../dto/solicitudes/solicitudes";
 import { ActualizarSolicitudResponse } from "../dto/solicitudes/actualizar.solicitud";
+import type {
+  DecisionPrestamo, SolicitudPrestamoDetalleResponse, SolicitudesPrestamosResponse,
+} from "../dto/solicitudes/prestamos";
 
 export const solicitudesApiService = {
+  listarPrestamos: async (page: number, perPage: number, signal?: AbortSignal) => {
+    try {
+      const { data } = await BASE.get<SolicitudesPrestamosResponse>("/solicitudes/prestamos", {
+        params: { page, per_page: perPage },
+        signal,
+      });
+
+      if (data?.success !== true || !Array.isArray(data.results)) {
+        throw new Error(data?.message || "El servidor devolvió una respuesta inválida.");
+      }
+
+      return data;
+    } catch (error) {
+      if (isAxiosError<{ message?: string }>(error)) {
+        throw new Error(error.response?.data?.message || "No se pudieron cargar las solicitudes de préstamo.");
+      }
+      throw error;
+    }
+  },
+  detallePrestamo: async (id: number, signal?: AbortSignal) => {
+    try {
+      const { data } = await BASE.get<SolicitudPrestamoDetalleResponse>(`/solicitudes/prestamos/${id}`, { signal });
+      if (data?.success !== true || data.results?.id !== id) {
+        throw new Error(data?.message || "No se encontró el detalle de la solicitud.");
+      }
+      return data;
+    } catch (error) {
+      if (isAxiosError<{ message?: string }>(error)) {
+        throw new Error(error.response?.data?.message || "No se pudo cargar el detalle de la solicitud.");
+      }
+      throw error;
+    }
+  },
+  decidirPrestamo: async (id: number, decision: DecisionPrestamo) => {
+    try {
+      const { data } = await BASE.patch<{
+        success: boolean;
+        message?: string;
+        results: { id: number; estado: DecisionPrestamo["estado"] };
+      }>(`/solicitudes/prestamos/${id}/decision`, decision);
+      if (data?.success !== true || data.results?.id !== id || data.results?.estado !== decision.estado) {
+        throw new Error(data?.message || "El servidor no confirmó el cambio de estado.");
+      }
+      return data;
+    } catch (error) {
+      if (isAxiosError<{ message?: string }>(error)) {
+        throw new Error(error.response?.data?.message || "No se pudo guardar la decisión.");
+      }
+      throw error;
+    }
+  },
   list: async (token: string | null) => {
     try {
       const { data, status } = await BASE.get("/solicitudes", { headers: { Authorization: token } });
