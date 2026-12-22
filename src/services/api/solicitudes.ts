@@ -41,6 +41,20 @@ export const solicitudesApiService = {
       throw error;
     }
   },
+  imagenPrestamo: async (id: number, signal: AbortSignal) => {
+    try {
+      const { data } = await BASE.get<Blob>(`/solicitudes/prestamos/${id}/imagen`, {
+        responseType: "blob",
+        signal,
+      });
+      return data;
+    } catch (error) {
+      if (isAxiosError(error) && error.response?.status === 404) {
+        throw new Error("La solicitud no tiene una imagen disponible.");
+      }
+      throw new Error("No se pudo cargar la imagen de la solicitud.");
+    }
+  },
   decidirPrestamo: async (id: number, decision: DecisionPrestamo) => {
     try {
       const { data } = await BASE.patch<{

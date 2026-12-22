@@ -11,6 +11,7 @@ export interface SolicitudPrestamo {
   total_estimado: number | null;
   fecha_solicitud: string | null;
   created_at: string | null;
+  tiene_imagen: boolean;
   cliente: {
     id: number;
     cedula: string | null;

@@ -6,12 +6,14 @@ import {
 } from "@mui/material";
 import API from "@/services";
 import DetallePrestamo from "./detalle";
+import ImagenPrestamo from "./imagen";
 import { categoriaPrestamo, estados, fechaPrestamo, importe, nombreCliente, tasaPrestamo } from "./formatos";
 
 export default function SolicitudesPrestamos() {
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(25);
   const [solicitudId, setSolicitudId] = useState<number | null>(null);
+  const [imagenId, setImagenId] = useState<number | null>(null);
 
   const { data, isPending, isFetching, isError, error, refetch } = useQuery({
     queryKey: ["solicitudes-prestamos", page, perPage],
@@ -41,7 +43,7 @@ export default function SolicitudesPrestamos() {
         <Paper variant="outlined" aria-busy={isFetching}>
           {isFetching && <LinearProgress aria-label="Cargando solicitudes de préstamos" />}
           <TableContainer>
-            <Table size="small" aria-label="Solicitudes de préstamos" sx={{ minWidth: 1180 }}>
+            <Table size="small" aria-label="Solicitudes de préstamos" sx={{ minWidth: 1290 }}>
               <TableHead>
                 <TableRow>
                   <TableCell>ID</TableCell>
@@ -55,6 +57,7 @@ export default function SolicitudesPrestamos() {
                   <TableCell align="right">Cuota estimada</TableCell>
                   <TableCell align="right">Total estimado</TableCell>
                   <TableCell>Fecha</TableCell>
+                  <TableCell>Imagen</TableCell>
                   <TableCell>Acciones</TableCell>
                 </TableRow>
               </TableHead>
@@ -77,6 +80,14 @@ export default function SolicitudesPrestamos() {
                       <TableCell align="right">{importe(solicitud.cuota_estimada, moneda)}</TableCell>
                       <TableCell align="right">{importe(solicitud.total_estimado, moneda)}</TableCell>
                       <TableCell>{fechaPrestamo(solicitud.fecha_solicitud ?? solicitud.created_at)}</TableCell>
+                      <TableCell sx={{ whiteSpace: "nowrap" }}>
+                        {solicitud.tiene_imagen ? (
+                          <Button size="small" aria-label={`Ver imagen de solicitud ${solicitud.id}`}
+                            onClick={() => setImagenId(solicitud.id)}>
+                            Ver imagen
+                          </Button>
+                        ) : "Sin imagen"}
+                      </TableCell>
                       <TableCell>
                         <Button size="small" aria-label={`Ver detalle de solicitud ${solicitud.id}`}
                           onClick={() => setSolicitudId(solicitud.id)}>
@@ -88,7 +99,7 @@ export default function SolicitudesPrestamos() {
                 })}
                 {!isPending && !isError && !isFetching && data?.total === 0 && (
                   <TableRow>
-                    <TableCell colSpan={12} align="center" sx={{ py: 4 }}>
+                    <TableCell colSpan={13} align="center" sx={{ py: 4 }}>
                       No hay solicitudes de préstamos.
                     </TableCell>
                   </TableRow>
@@ -118,6 +129,9 @@ export default function SolicitudesPrestamos() {
       </Stack>
       {solicitudId !== null && (
         <DetallePrestamo key={solicitudId} id={solicitudId} onClose={() => setSolicitudId(null)} />
+      )}
+      {imagenId !== null && (
+        <ImagenPrestamo key={imagenId} id={imagenId} onClose={() => setImagenId(null)} />
       )}
     </Container>
   );
