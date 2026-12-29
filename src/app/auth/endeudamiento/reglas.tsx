@@ -5,13 +5,14 @@ import {
 } from "@mui/material";
 import type { Categoria, ReglaEndeudamiento } from "@/services/dto/prestamos/endeudamiento";
 import { categoriaPrestamo } from "../solicitudes-prestamos/formatos";
+import CampoEntero from "./campo-entero";
 
 const campos = [
   { clave: "antiguedad_minima", titulo: "Antigüedad mínima (meses)", minimo: 0, maximo: 65535 },
-  { clave: "salario_minimo", titulo: "Salario mínimo (Gs.)", minimo: 1, maximo: 999999999999 },
-  { clave: "salario_maximo", titulo: "Salario máximo (Gs.)", minimo: 1, maximo: 999999999999 },
+  { clave: "salario_minimo", titulo: "Salario mínimo (Gs.)", minimo: 1, maximo: 999999999999, separarMiles: true },
+  { clave: "salario_maximo", titulo: "Salario máximo (Gs.)", minimo: 1, maximo: 999999999999, separarMiles: true },
   { clave: "limite_prestable", titulo: "Multiplicador del salario", minimo: 0.01, maximo: 999.99, paso: 0.01 },
-  { clave: "credito_maximo", titulo: "Crédito máximo (Gs.)", minimo: 1, maximo: 999999999999 },
+  { clave: "credito_maximo", titulo: "Crédito máximo (Gs.)", minimo: 1, maximo: 999999999999, separarMiles: true },
   { clave: "capacidad_pago_porcentaje", titulo: "Capacidad de pago (%)", minimo: 0, maximo: 100, paso: 0.01 },
   { clave: "endeudamiento_total_porcentaje", titulo: "Endeudamiento total (%)", minimo: 0, maximo: 100, paso: 0.01 },
 ] as const;
@@ -54,7 +55,11 @@ export function EditorRegla({ inicial, puedeEditar, onClose, onSave }: {
               <MenuItem value="NUEVO">Nuevo</MenuItem>
               <MenuItem value="RENOVACION">Renovación</MenuItem>
             </TextField>
-            {campos.map((campo) => (
+            {campos.map((campo) => "separarMiles" in campo ? (
+              <CampoEntero key={campo.clave} label={campo.titulo} value={regla[campo.clave]} min={campo.minimo}
+                max={campo.maximo} readOnly={!puedeEditar}
+                onChange={(valor) => setRegla((actual) => ({ ...actual, [campo.clave]: valor }))} />
+            ) : (
               <TextField key={campo.clave} type="number" required label={campo.titulo} value={regla[campo.clave]}
                 slotProps={{ htmlInput: { min: campo.minimo, max: campo.maximo, step: "paso" in campo ? campo.paso : 1, readOnly: !puedeEditar } }}
                 onChange={(event) => setRegla({ ...regla, [campo.clave]: event.target.value })} />

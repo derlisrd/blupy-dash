@@ -1,56 +1,10 @@
-import { useLayoutEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Alert, Box, Button, Chip, MenuItem, Paper, Stack, TextField, Typography } from "@mui/material";
 import { useMutation } from "@tanstack/react-query";
 import API from "@/services";
 import type { Categoria, EntradaSimulacion, ResultadoSimulacion } from "@/services/dto/prestamos/endeudamiento";
 import { importe, tasaPrestamo } from "../solicitudes-prestamos/formatos";
-
-function separarMiles(digitos: string): string {
-  return digitos.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-}
-
-function CampoEntero({ label, value, onChange, min = 0, max }: {
-  label: string;
-  value: string;
-  onChange: (digitos: string) => void;
-  min?: number;
-  max?: number;
-}) {
-  const cursor = useRef<{ input: HTMLInputElement | HTMLTextAreaElement; posicion: number } | null>(null);
-
-  useLayoutEffect(() => {
-    if (!cursor.current) return;
-    const { input, posicion } = cursor.current;
-    input.setSelectionRange(posicion, posicion);
-    cursor.current = null;
-  });
-
-  const cambiar = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const input = event.target;
-    if (!/^[\d.\s]*$/.test(input.value)) return;
-
-    const digitos = input.value.replace(/[.\s]/g, "").replace(/^0+(?=\d)/, "");
-    const visible = separarMiles(digitos);
-    const derecha = input.value.slice(input.selectionStart ?? input.value.length).replace(/\D/g, "").length;
-    let posicion = visible.length;
-    for (let restantes = derecha; posicion > 0 && restantes > 0; posicion--) {
-      if (visible[posicion - 1] !== ".") restantes--;
-    }
-
-    const { inputType } = event.nativeEvent as InputEvent;
-    if (digitos === value && inputType === "deleteContentBackward" && visible[posicion - 1] === ".") posicion--;
-    cursor.current = { input, posicion };
-
-    let error = "";
-    if (digitos && Number(digitos) < min) error = `Ingresá un valor de al menos ${min}.`;
-    if (digitos && max !== undefined && Number(digitos) > max) error = `El máximo es ${separarMiles(String(max))}.`;
-    input.setCustomValidity(error);
-    onChange(digitos);
-  };
-
-  return <TextField required label={label} value={separarMiles(value)} onChange={cambiar}
-    slotProps={{ htmlInput: { inputMode: "numeric" } }} />;
-}
+import CampoEntero from "./campo-entero";
 
 function Resultado({ titulo, resultado }: { titulo: string; resultado: ResultadoSimulacion }) {
   return (
