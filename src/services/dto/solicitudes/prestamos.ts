@@ -1,3 +1,5 @@
+import type { CotizacionEndeudamiento } from "../prestamos/endeudamiento";
+
 export interface SolicitudPrestamo {
   id: number;
   cliente_id: number;
@@ -55,6 +57,8 @@ export interface SolicitudPrestamoDetalleResponse {
   message?: string;
   results: DetalleSolicitudPrestamo;
   puede_decidir: boolean;
+  comparacion_reglas?: ({ original_id: number; vigente_id: number }
+    & ({ error: string } | { cotizacion: CotizacionEndeudamiento })) | null;
 }
 
 export type DecisionPrestamo = { estado: "APROBADA" } | {

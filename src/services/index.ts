@@ -11,6 +11,7 @@ import { permisosApiService } from "./api/permisos";
 import { adminApiService } from "./api/admin";
 import { contratosApiService } from "./api/contratos";
 import { devicesApiService } from "./api/devices";
+import { endeudamientoApiService } from "./api/endeudamiento";
 
 const API = {
   auth: authApiService,
@@ -18,6 +19,7 @@ const API = {
   adjuntos: adjuntosApiService,
   estadisticas: estadisticasApiService,
   solicitudes: solicitudesApiService,
+  endeudamiento: endeudamientoApiService,
   consultas: consultasApiService,
   notificaciones: notificacionesApiService,
   farma: farmaApiService,

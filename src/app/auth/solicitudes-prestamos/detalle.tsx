@@ -60,6 +60,7 @@ export default function DetallePrestamo({ id, onClose }: Props) {
   });
 
   const solicitud = detalle.data?.results;
+  const comparacion = detalle.data?.comparacion_reglas;
   const puedeDecidir = detalle.data?.puede_decidir && solicitud?.estado === "PENDIENTE" && !detalle.isError;
   const aprobar = decision === "APROBADA";
 
@@ -107,6 +108,20 @@ export default function DetallePrestamo({ id, onClose }: Props) {
                 ["Capital máximo", importe(solicitud.capital_maximo, solicitud.moneda)],
                 ["Capacidad mensual disponible", importe(solicitud.capacidad_disponible_mensual, solicitud.moneda)],
               ]} />
+              {comparacion && (
+                <Alert severity={"error" in comparacion || !comparacion.cotizacion.cumple_limites ? "warning" : "info"}>
+                  <Typography variant="subtitle2">Reglas vigentes · Versión {comparacion.vigente_id}</Typography>
+                  <Typography variant="body2">La solicitud se cotizó con la versión {comparacion.original_id}.</Typography>
+                  {"error" in comparacion ? comparacion.error : (
+                    <Campos campos={[
+                      ["Capital máximo", importe(comparacion.cotizacion.capital_maximo, solicitud.moneda)],
+                      ["Capacidad mensual", importe(comparacion.cotizacion.capacidad_disponible_mensual, solicitud.moneda)],
+                      ["Cuota estimada", importe(comparacion.cotizacion.cuota_estimada, solicitud.moneda)],
+                      ["Evaluación", comparacion.cotizacion.cumple_limites ? "Cumple los límites vigentes" : "Excede los límites vigentes"],
+                    ]} />
+                  )}
+                </Alert>
+              )}
               <Divider />
               <Typography component="h2" variant="subtitle1">Domicilio y trabajo</Typography>
               <Campos campos={[

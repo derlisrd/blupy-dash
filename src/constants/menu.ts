@@ -54,8 +54,12 @@ export default [
     title: "Préstamos",
     icon: "file-description",
     color: "#0066cc",
-    url: "/solicitudes-prestamos",
-    open: false
+    url: "#",
+    open: false,
+    submenu: [
+      { id: 1, title: "Solicitudes", url: "/solicitudes-prestamos" },
+      { id: 2, title: "Politicas", url: "/prestamos/endeudamiento" }
+    ]
   },
   {
     id: 4,
