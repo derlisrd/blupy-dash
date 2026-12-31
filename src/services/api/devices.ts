@@ -2,9 +2,9 @@ import { BASE } from "../base"
 import { DevicesResponse } from "../dto/notificaciones/devices"
 
 export const devicesApiService = {
-    solicitudes: async()=>{
+    solicitudes: async(signal?: AbortSignal)=>{
         try {
-            const {data} = await BASE.get('/devices/solicitudes')
+            const {data} = await BASE.get('/devices/solicitudes', { signal })
             return  DevicesResponse.fromJson(data)
         } catch (error) {
             if (error instanceof Error) {

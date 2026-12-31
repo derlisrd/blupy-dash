@@ -43,11 +43,14 @@ export default [
 
   {
     id: 3,
-    title: "Solicitudes",
-    icon: "clipboard",
+    title: "Blupy digital",
+    icon: "file-description",
     color: "#0066cc",
-    url: "/solicitudes",
-    open: false
+    url: "#",
+    open: false,
+    submenu: [
+      { id: 1, title: "Solicitudes", url: "/solicitudes" },
+    ]
   },
   {
     id: 29,
@@ -141,6 +144,11 @@ export default [
         id: 6,
         title: "Enviar SMS",
         url: "/notificaciones/sms"
+      },
+      {
+        id: 7,
+        title: "Campaña Punto Farma",
+        url: "/notificaciones/campana-punto-farma"
       }
     ]
   },

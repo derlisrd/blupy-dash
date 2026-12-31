@@ -35,6 +35,7 @@ const ContratoPorCodigo = Loadable(lazy(() => import("./contratos/porcodigo")));
 const NotificacionesDifusion = Loadable(lazy(() => import("./notificaciones/difusion")));
 const NotificacionesIndividual = Loadable(lazy(() => import("./notificaciones/individual")));
 const Cobranzas = Loadable(lazy(() => import("./notificaciones/cobranzas")));
+const CampanaPuntoFarma = Loadable(lazy(() => import("./notificaciones/campana-punto-farma")));
 const ClientesDigitales = Loadable(lazy(() => import("./actualizaciones/clientes-digitales")));
 const VentasPorFactura = Loadable(lazy(() => import("./ventas/por-factura")));
 const VentasPorCodigo = Loadable(lazy(() => import("./ventas/por-codigo")));
@@ -80,6 +81,7 @@ function AuthPages() {
           <Route path="/notificaciones/individual" element={<NotificacionesIndividual />} />
           <Route path="/notificaciones/sms" element={<SMS />} />
           <Route path="/notificaciones/cobranzas" element={<Cobranzas />} />
+          <Route path="/notificaciones/campana-punto-farma" element={<CampanaPuntoFarma />} />
           <Route path="/notificaciones/dispositivos" element={<Dispositivos />} />
           <Route path="/notificaciones/dispositivos/:id" element={<DispositivosDetalles />} />
           <Route path="/notificaciones/validaciones" element={<Validaciones />} />

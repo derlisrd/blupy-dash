@@ -23,6 +23,7 @@ import { useVirtualizer } from '@tanstack/react-virtual';
 import { useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import Icon from "@/components/ui/icon"; // Asumiendo que tienes este componente
+import { solicitudesDispositivosQuery } from "@/hooks/solicitudesDispositivos";
 
 export default function Dispositivos() {
   const parentRef = useRef<HTMLDivElement>(null);
@@ -30,9 +31,8 @@ export default function Dispositivos() {
   const queryClient = useQueryClient()
 
   const { data, isLoading } = useQuery({
-    queryKey: ["devices"],
-    queryFn: () => API.devices.solicitudes(),
-    select: (data) => data?.results || []
+    ...solicitudesDispositivosQuery,
+    select: (data) => data.results,
   });
 
   // 2. Mutación para eliminar
@@ -40,7 +40,7 @@ export default function Dispositivos() {
     mutationFn: (id: number) => API.devices.eliminar(id),
     onSuccess: () => {
       swal("Eliminado", "La solicitud ha sido borrada con éxito.", "success");
-      queryClient.invalidateQueries({ queryKey: ["devices"] }); // Refresca la lista
+      queryClient.invalidateQueries({ queryKey: solicitudesDispositivosQuery.queryKey });
     },
     onError: () => {
       swal("Error", "No se pudo eliminar la solicitud.", "error");

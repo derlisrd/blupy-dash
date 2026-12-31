@@ -12,7 +12,8 @@ import {
 } from '@mui/material';
 import Icon from "@/components/ui/icon";
 import { DevicesResults } from "@/services/dto/notificaciones/devices";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { solicitudesDispositivosQuery } from "@/hooks/solicitudesDispositivos";
 import API from "@/services";
 import swal from 'sweetalert'; // Importamos sweetalert
 
@@ -26,11 +27,13 @@ export default function DetalleDispositivo() {
 
 const UserReviewCard = ({ data }: { data: DevicesResults }) => {
     const navigate = useNavigate(); // Hook para volver atrás
+    const queryClient = useQueryClient();
 
     const { mutate, isPending } = useMutation({
         mutationKey: ['aprobar', data.id],
         mutationFn: () => API.devices.aprobar(data.id),
         onSuccess: () => {
+            void queryClient.invalidateQueries({ queryKey: solicitudesDispositivosQuery.queryKey });
             // 1. Alerta de éxito
             swal("¡Aprobado!", "El dispositivo ha sido validado correctamente.", "success")
                 .then(() => {
@@ -38,7 +41,7 @@ const UserReviewCard = ({ data }: { data: DevicesResults }) => {
                     navigate(-1);
                 });
         },
-        onError: (error: any) => {
+        onError: (error) => {
             // Alerta de error
             swal("Error", "No se pudo aprobar el dispositivo: " + (error.message || "Error desconocido"), "error");
         }
